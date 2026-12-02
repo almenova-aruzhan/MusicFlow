@@ -27,7 +27,7 @@ public class SubscriptionCalculator
             throw new InvalidOperationException("Студенческий тариф доступен только до 25 лет");
 
         decimal sum = MonthlyPrice(user.Plan) * months;
-        if (months >= YearMonths) sum *= 1 - YearDiscount;
+        if (months = YearMonths) sum *= 1 - YearDiscount;
         return Math.Round(sum, 2);
     }
 }
