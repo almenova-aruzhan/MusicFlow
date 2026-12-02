@@ -37,8 +37,8 @@ jobs:
           --collect:"XPlat Code Coverage"
           --results-directory ./TestResults
           --logger "trx;LogFileName=results.trx"
-          -- DataCollectionRunSettings.DataCollector.Configuration.IncludeTestAssembly=true
-          DataCollectionRunSettings.DataCollector.Configuration.Exclude="[*]MusicFlow.Tests.*"
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.IncludeTestAssembly=true
+          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Exclude="[*]MusicFlow.Tests.*"
       - name: Build HTML coverage report
         if: always()
         run: |
