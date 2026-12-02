@@ -1,0 +1,53 @@
+name: tests
+
+on: [push, pull_request, workflow_dispatch]
+
+env:
+  TEST_PROJECT: MusicFlow.Tests.csproj
+
+jobs:
+  smoke:
+    name: Smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore $TEST_PROJECT
+      - run: dotnet build $TEST_PROJECT --no-restore
+      - name: Run smoke tests
+        run: dotnet test $TEST_PROJECT --no-build --verbosity normal --filter "TestCategory=Smoke"
+
+  regression:
+    name: Full regression + coverage
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore $TEST_PROJECT
+      - run: dotnet build $TEST_PROJECT --no-restore
+      - name: Run regression tests with coverage
+        run: >
+          dotnet test $TEST_PROJECT --no-build --verbosity normal
+          --filter "TestCategory=Regression"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+          --logger "trx;LogFileName=results.trx"
+      - name: Build HTML coverage report
+        if: always()
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          reportgenerator -reports:"TestResults/**/coverage.cobertura.xml" -targetdir:"coverage-report" -reporttypes:"Html;MarkdownSummaryGithub"
+          cat coverage-report/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
+      - name: Upload coverage artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage-report
+            TestResults
